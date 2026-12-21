@@ -1,5 +1,4 @@
 import 'meal.dart';
-
 class DailyLog {
   final DateTime date; 
   final List<Meal> meals = [];

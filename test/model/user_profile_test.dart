@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrition_tracking/model/user_profile.dart';
 

@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/model/user.dart';
@@ -90,10 +89,7 @@ void main() {
         weeklyRateKg: 0.5,
       );
 
-      final duration = goalService.calculateDurationWeeks(
-        user.profile!,
-        goal,
-      );
+      final duration = goalService.calculateDurationWeeks(user.profile!, goal);
 
       expect(duration, 10);
     });

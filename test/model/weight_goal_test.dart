@@ -1,10 +1,8 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrition_tracking/model/weight_goal.dart';
 
 void main() {
   group('WeightGoal Model Tests', () {
-
     test('Should create lose weight goal', () {
       const goal = WeightGoal(
         type: GoalType.lose,
@@ -28,20 +26,9 @@ void main() {
     });
 
     test('Should calculate maximum weekly weight change', () {
-      expect(
-        GoalType.lose.maxWeeklyRateKg(70),
-        0.7,
-      );
-
-      expect(
-        GoalType.gain.maxWeeklyRateKg(70),
-        0.35,
-      );
-
-      expect(
-        GoalType.maintain.maxWeeklyRateKg(70),
-        0,
-      );
+      expect(GoalType.lose.maxWeeklyRateKg(70),0.7,);
+      expect(GoalType.gain.maxWeeklyRateKg(70),0.35,);
+      expect(GoalType.maintain.maxWeeklyRateKg(70),0,);
     });
 
     test('Should return correct goal labels', () {

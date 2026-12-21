@@ -1,4 +1,3 @@
-
 import '../model/user.dart';
 import '../model/user_profile.dart';
 import '../model/weight_goal.dart';
@@ -20,7 +19,7 @@ void createProfile(User user, UserProfile profile) {
   double calculateTotalDailyEnergy(UserProfile profile) {
     _validateProfile(profile);
     final base = 10 * profile.weightKg + 6.25 * profile.heightCm - 5 * profile.age;
-
+    
     final bmr = profile.sex == Sex.male ? base + 5 : base - 161;
     return bmr * profile.activityLevel.value;
   }

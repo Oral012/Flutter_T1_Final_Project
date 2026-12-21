@@ -1,5 +1,4 @@
 import 'nutrition.dart';
-
 class Meal {
   final int id;
   String name; 

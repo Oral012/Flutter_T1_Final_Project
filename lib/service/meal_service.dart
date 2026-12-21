@@ -6,7 +6,6 @@ import '../model/user.dart';
 class MealService {
   int _nextId = 1;
 
-
   Meal addMeal(
     User user,
     DateTime date,
@@ -18,7 +17,6 @@ class MealService {
     double fiber = 0,
   }) {
     final nutrition = _validateNutrition(name, calories, protein, carbs, fat, fiber);
-
     final log = _findLog(user, date) ?? _createLog(user, date);
     final meal = Meal(
       id: _nextId++,

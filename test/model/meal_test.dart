@@ -1,11 +1,9 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrition_tracking/model/meal.dart';
 import 'package:nutrition_tracking/model/nutrition.dart';
 
 void main() {
   group('Meal Model Tests', () {
-
     test('Should create a meal correctly', () {
       final date = DateTime(2026, 11, 22);
 

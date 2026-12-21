@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrition_tracking/model/user.dart';
 import 'package:nutrition_tracking/model/weight_goal.dart';
@@ -6,7 +5,6 @@ import 'package:nutrition_tracking/model/user_profile.dart';
 
 void main() {
   group('User Model Tests', () {
-
     test('Should create user with correct name', () {
       final user = User(name: 'Namkea');
 

@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrition_tracking/model/daily_log.dart';
 import 'package:nutrition_tracking/model/meal.dart';
@@ -6,7 +5,6 @@ import 'package:nutrition_tracking/model/nutrition.dart';
 
 void main() {
   group('DailyLog Model Tests', () {
-
     test('Should create daily log with correct date', () {
       final log = DailyLog(DateTime(2026, 11, 22, 15, 30));
 
@@ -21,19 +19,13 @@ void main() {
     test('Should identify the same date', () {
       final log = DailyLog(DateTime(2026, 11, 22));
 
-      expect(
-        log.isSameDay(DateTime(2026, 11, 22, 18, 30)),
-        true,
-      );
+      expect(log.isSameDay(DateTime(2026, 11, 22, 18, 30)), true);
     });
 
     test('Should identify different dates', () {
       final log = DailyLog(DateTime(2026, 11, 22));
 
-      expect(
-        log.isSameDay(DateTime(2026, 11, 23)),
-        false,
-      );
+      expect(log.isSameDay(DateTime(2026, 11, 23)), false);
     });
 
     test('Should add a meal to daily log', () {

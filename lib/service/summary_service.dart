@@ -18,7 +18,7 @@ class SummaryService {
         carbs += meal.nutrition.carbs;
         fat += meal.nutrition.fat;
         fiber += meal.nutrition.fiber;
-      }
+      } 
     }
     return Nutrition(
       calories: calories,

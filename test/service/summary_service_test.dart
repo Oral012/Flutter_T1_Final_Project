@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/model/user.dart';
@@ -36,24 +35,11 @@ void main() {
 
   group('SummaryService Tests', () {
     test('S01 - Calculate total daily calories', () {
-      mealService.addMeal(
-        user,
-        today,
-        'Breakfast',
-        calories: 500,
-      );
+      mealService.addMeal(user, today, 'Breakfast', calories: 500);
 
-      mealService.addMeal(
-        user,
-        today,
-        'Lunch',
-        calories: 700,
-      );
+      mealService.addMeal(user, today, 'Lunch', calories: 700);
 
-      final nutrition = summaryService.totalNutrition(
-        user,
-        today,
-      );
+      final nutrition = summaryService.totalNutrition(user, today);
 
       expect(nutrition.calories, 1200);
     });
@@ -70,10 +56,7 @@ void main() {
         fiber: 5,
       );
 
-      final nutrition = summaryService.totalNutrition(
-        user,
-        today,
-      );
+      final nutrition = summaryService.totalNutrition(user, today);
 
       expect(nutrition.protein, 30);
       expect(nutrition.carbs, 40);
@@ -82,56 +65,27 @@ void main() {
     });
 
     test('S03 - Calculate daily calorie balance', () {
-      mealService.addMeal(
-        user,
-        today,
-        'Breakfast',
-        calories: 500,
-      );
+      mealService.addMeal(user, today, 'Breakfast', calories: 500);
 
-      final balance = summaryService.calorieBalance(
-        user,
-        today,
-      );
+      final balance = summaryService.calorieBalance(user, today);
 
       expect(balance, 2094);
     });
 
     test('S04 - Calculate weekly calories', () {
-      mealService.addMeal(
-        user,
-        today,
-        'Breakfast',
-        calories: 500,
-      );
+      mealService.addMeal(user, today, 'Breakfast', calories: 500);
 
-      mealService.addMeal(
-        user,
-        DateTime(2026, 11, 19),
-        'Lunch',
-        calories: 700,
-      );
+      mealService.addMeal(user, DateTime(2026, 11, 19), 'Lunch', calories: 700);
 
-      final total = summaryService.weeklyCaloriesEaten(
-        user,
-        today,
-      );
+      final total = summaryService.weeklyCaloriesEaten(user, today);
 
       expect(total, 1200);
     });
 
     test('S05 - Check daily status below target', () {
-      mealService.addMeal(
-        user,
-        today,
-        'Breakfast',
-        calories: 500,
-      );
+      mealService.addMeal(user, today, 'Breakfast', calories: 500);
 
-      expect(
-        summaryService.getDayStatus(user, today),
-        DayStatus.under,
-      );
+      expect(summaryService.getDayStatus(user, today), DayStatus.under);
     });
   });
 }

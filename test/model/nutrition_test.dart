@@ -1,10 +1,8 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrition_tracking/model/nutrition.dart';
 
 void main() {
   group('Nutrition Model Tests', () {
-
     test('Should create Nutrition with all values', () {
       const nutrition = Nutrition(
         calories: 500,
