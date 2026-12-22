@@ -5,17 +5,14 @@ import 'package:flutter/material.dart';
 import '../model/user_profile.dart';
 import '../model/weight_goal.dart';
 import '../service/goal_service.dart';
+import 'shared/app_button.dart';
+import 'shared/app_text_field.dart';
 
 class SetGoalScreen extends StatefulWidget {
   final UserProfile profile;
   final WeightGoal? initial;
 
-  const SetGoalScreen({
-    super.key,
-    required this.profile,
-    this.initial,
-  });
-
+  const SetGoalScreen({super.key, required this.profile, this.initial});
   @override
   State<SetGoalScreen> createState() => _SetGoalScreenState();
 }
@@ -23,12 +20,9 @@ class SetGoalScreen extends StatefulWidget {
 class _SetGoalScreenState extends State<SetGoalScreen> {
   final service = GoalService();
   final target = TextEditingController();
-
   late GoalType type;
   late double rate;
-
   bool accepted = false;
-
   bool get maintain => type == GoalType.maintain;
   double get current => widget.profile.weightKg;
   double get limit => type.maxWeeklyRateKg(current);
@@ -43,17 +37,12 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
     type = value;
     accepted = false;
 
-    final old = widget.initial?.type == value
-        ? widget.initial
-        : null;
+    final old = widget.initial?.type == value ? widget.initial : null;
 
     target.text = old?.targetWeightKg?.toString() ?? '';
-
     rate = maintain
         ? 0
-        : (old?.weeklyRateKg ?? 0.5)
-            .clamp(0.1, limit)
-            .toDouble();
+        : (old?.weeklyRateKg ?? 0.5).clamp(0.1, limit).toDouble();
   }
 
   @override
@@ -65,48 +54,31 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
   @override
   Widget build(BuildContext context) {
     final green = Theme.of(context).colorScheme.primary;
-
     final parsed = double.tryParse(target.text.trim());
     final kg = parsed != null && parsed.isFinite ? parsed : null;
-
     final losing = type == GoalType.lose;
-
-    final valid = maintain ||
+    final valid =
+        maintain ||
         (kg != null &&
             kg >= 30 &&
             kg <= 250 &&
             (losing ? kg < current : kg > current) &&
             rate >= 0.1 &&
             rate <= limit);
-
     final goal = WeightGoal(
       type: type,
       targetWeightKg: maintain ? null : kg,
       weeklyRateKg: maintain ? null : rate,
     );
-
     final profile = widget.profile;
-
-    final calories = service.calculateDailyTarget(
-      profile,
-      goal,
-    );
-
+    final calories = service.calculateDailyTarget(profile, goal);
     final weeks = valid
         ? service.calculateDurationWeeks(profile, goal)?.ceil()
         : null;
+    final warning = service.isTargetBelowBaseline(profile, goal) && !accepted;
+    final kcal = MaterialLocalizations.of(context).formatDecimal(calories);
 
-    final warning =
-        service.isTargetBelowBaseline(profile, goal) && !accepted;
-
-    final kcal = MaterialLocalizations.of(context)
-        .formatDecimal(calories);
-
-    Widget result(
-      IconData icon,
-      String text,
-      String value,
-    ) {
+    Widget result(IconData icon, String text, String value) {
       return Row(
         children: [
           Icon(icon, color: green, size: 20),
@@ -125,17 +97,20 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
     }
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         leadingWidth: 84,
         leading: Center(
           child: IconButton.outlined(
             icon: const Icon(Icons.arrow_back, size: 20),
             tooltip: 'Back',
-            onPressed: () => Navigator.pop(context),
+
+            onPressed: () {
+              Navigator.pop(context);
+            },
+
             style: IconButton.styleFrom(
-              side: const BorderSide(
-                color: Color(0xFFD1E3D9),
-              ),
+              side: const BorderSide(color: Color(0xFFD1E3D9)),
             ),
           ),
         ),
@@ -145,13 +120,13 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          // Goal type selection
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: const Color(0xFFEFF6F2),
               borderRadius: BorderRadius.circular(16),
             ),
+
             child: Row(
               children: [
                 for (final item in GoalType.values)
@@ -160,56 +135,58 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 44),
                         padding: EdgeInsets.zero,
+
                         backgroundColor: item == type
                             ? green
                             : Colors.transparent,
+
                         foregroundColor: item == type
                             ? Colors.white
                             : Colors.black87,
+
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
+
                       onPressed: () {
                         if (type == item) return;
-
                         FocusScope.of(context).unfocus();
-
-                        setState(() => select(item));
+                        setState(() {
+                          select(item);
+                        });
                       },
-                      child: Text(
-                        ['Lose', 'Maintain', 'Gain'][item.index],
-                      ),
+
+                      child: Text(['Lose', 'Maintain', 'Gain'][item.index]),
                     ),
                   ),
               ],
             ),
           ),
-
           const SizedBox(height: 24),
-
           if (!maintain) ...[
-            const Text('Target weight (kg)'),
-
-            const SizedBox(height: 8),
-
-            TextField(
+            AppTextField(
+              label: 'Target weight (kg)',
+              hintText: 'e.g 50',
               controller: target,
+              suffixText: 'kg',
+
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: InputDecoration(
-                hintText: 'e.g 50',
-                suffixText: 'kg',
-                errorMaxLines: 2,
-                errorText: valid || target.text.isEmpty
-                    ? null
-                    : 'Enter 30–250 kg, '
+
+              textInputAction: TextInputAction.done,
+
+              errorText: valid || target.text.isEmpty
+                  ? null
+                  : 'Enter 30-250 kg, '
                         '${losing ? "below" : "above"} '
                         '$current kg.',
-              ),
+
               onChanged: (_) {
-                setState(() => accepted = false);
+                setState(() {
+                  accepted = false;
+                });
               },
             ),
 
@@ -221,10 +198,7 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
                 const Text('Weekly rate (kg/week)'),
                 Text(
                   '${rate.toStringAsFixed(2)} kg/week',
-                  style: TextStyle(
-                    color: green,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(color: green, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -233,25 +207,15 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
               min: 0.1,
               max: limit,
               value: rate,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 20,
-              ),
               activeColor: const Color(0xFF4CAF82),
               thumbColor: green,
-              divisions: math.max(
-                1,
-                ((limit - 0.1) * 100).round(),
-              ),
-              onChanged: (v) {
-                setState(() {
-                  rate = v == limit
-                      ? limit
-                      : math.min(
-                          limit,
-                          (v * 100).round() / 100,
-                        );
+              divisions: math.max(1, ((limit - 0.1) * 100).round()),
 
+              onChanged: (value) {
+                setState(() {
+                  rate = value == limit
+                      ? limit
+                      : math.min(limit, (value * 100).round() / 100);
                   accepted = false;
                 });
               },
@@ -262,11 +226,9 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
               '${limit.toStringAsFixed(2)} kg/week',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-
             const SizedBox(height: 24),
           ],
 
-          // Calorie result
           Card(
             margin: EdgeInsets.zero,
             elevation: 0,
@@ -283,7 +245,6 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
 
                   if (!maintain) ...[
                     const Divider(height: 26),
-
                     result(
                       Icons.schedule,
                       'Estimated time',
@@ -297,10 +258,8 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
             ),
           ),
 
-          // Warning
           if (warning) ...[
             const SizedBox(height: 16),
-
             Card(
               margin: EdgeInsets.zero,
               elevation: 0,
@@ -331,16 +290,12 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 8),
-
                     Text(
                       'Daily calorie target set to the '
                       'app minimum of $kcal kcal.',
                     ),
-
                     const SizedBox(height: 12),
-
                     Row(
                       children: [
                         Expanded(
@@ -353,15 +308,15 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
                               if (!losing || rate <= 0.1) {
                                 Navigator.pop(context);
                               } else {
-                                setState(() => rate = 0.1);
+                                setState(() {
+                                  rate = 0.1;
+                                });
                               }
                             },
                             child: const Text('Change'),
                           ),
                         ),
-
                         const SizedBox(width: 8),
-
                         Expanded(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
@@ -369,7 +324,9 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
                               minimumSize: const Size(0, 44),
                             ),
                             onPressed: () {
-                              setState(() => accepted = true);
+                              setState(() {
+                                accepted = true;
+                              });
                             },
                             child: const Text('Continue'),
                           ),
@@ -383,20 +340,17 @@ class _SetGoalScreenState extends State<SetGoalScreen> {
           ],
         ],
       ),
-
-      // Save button
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: SizedBox(
-            width: double.infinity,
+          child: AppButton(
+            label: 'Save',
             height: 52,
-            child: FilledButton(
-              onPressed: valid && !warning
-                  ? () => Navigator.pop(context, goal)
-                  : null,
-              child: const Text('Save'),
-            ),
+            onPressed: valid && !warning
+                ? () {
+                    Navigator.pop(context, goal);
+                  }
+                : null,
           ),
         ),
       ),
