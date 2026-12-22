@@ -1,224 +1,590 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../model/user.dart';
 import '../model/user_profile.dart';
 import '../model/weight_goal.dart';
 import 'set_goal_screen.dart';
 
 class CreateProfileScreen extends StatefulWidget {
-  final User? initial;
+  final String username;
+
   const CreateProfileScreen({
     super.key,
-    this.initial,
+    required this.username,
   });
+
   @override
   State<CreateProfileScreen> createState() =>
       _CreateProfileScreenState();
 }
 
 class _CreateProfileScreenState extends State<CreateProfileScreen> {
-  final form = GlobalKey<FormState>();
-  UserProfile? get old => widget.initial?.profile;
-  late String name = widget.initial?.name ?? '';
-  late Sex? sex = old?.sex;
-  late ActivityLevel? activity = old?.activityLevel;
-  late int age;
-  late double height;
-  late double weight;
+  static const Color primaryColor = Color(0xFF006C48);
+  static const Color inputColor = Color(0xFFF6F6F6);
+  static const Color borderColor = Color(0xFF505050);
 
-  Widget number(String label,num? value,int min,int max,void Function(double) save, {
-    bool integer = false,
-  }) {
-    return TextFormField(
-      initialValue: value?.toString(),
-      decoration: InputDecoration(
-        labelText: label,
-        errorMaxLines: 2,
-      ),
-      keyboardType: TextInputType.numberWithOptions(
-        decimal: !integer,
-      ),
-      validator: (s) {
-        final n = double.tryParse(s ?? '');
-        if (n == null || !n.isFinite || n < min || n > max) {
-          return 'Enter $min–$max';
-        }
-        return integer && n % 1 != 0
-            ? 'Use whole years'
-            : null;
-      },
-      onSaved: (s) => save(double.parse(s!)),
-    );
+  final _formKey = GlobalKey<FormState>();
+
+  final _ageController = TextEditingController();
+  final _heightController = TextEditingController();
+  final _weightController = TextEditingController();
+
+  Sex? _selectedSex;
+  ActivityLevel? _selectedActivity;
+
+  @override
+  void dispose() {
+    _ageController.dispose();
+    _heightController.dispose();
+    _weightController.dispose();
+    super.dispose();
   }
-  Future<void> next() async {
-    FocusScope.of(context).unfocus();
-    final state = form.currentState;
-    if (state == null || !state.validate()) return;
-    state.save();
-    final profile = UserProfile(
-      age: age,
-      sex: sex!,
-      heightCm: height,
-      weightKg: weight,
-      activityLevel: activity!,
-    );
-    final goal = await Navigator.push<WeightGoal>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => SetGoalScreen(
-          profile: profile,
-          initial: widget.initial?.weightGoal,
+
+  // Validate numeric input
+  String? _validateNumber(
+    String? value, {
+    required String fieldName,
+    required double min,
+    required double max,
+  }) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your $fieldName';
+    }
+
+    final number = double.tryParse(value.trim());
+
+    if (number == null || !number.isFinite) {
+      return 'Please enter a valid number';
+    }
+
+    if (number < min || number > max) {
+      return '$fieldName must be between '
+          '${min.toInt()} and ${max.toInt()}';
+    }
+
+    return null;
+  }
+
+  // Input field decoration
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(
+        fontSize: 14,
+        color: Colors.grey,
+      ),
+      filled: true,
+      fillColor: inputColor,
+      errorMaxLines: 3,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 16,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(
+          color: borderColor,
+          width: 1,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(
+          color: primaryColor,
+          width: 1.5,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(
+          color: Colors.red,
+        ),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(
+          color: Colors.red,
+          width: 1.5,
         ),
       ),
     );
-    if (!mounted || goal == null) return;
-    Navigator.pop(
-      context, User(name: name, profile: profile, weightGoal: goal,),
+  }
+
+  // Field label
+  Widget _buildLabel(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: 4,
+        bottom: 4,
+      ),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: Colors.black,
+        ),
+      ),
     );
   }
-  
-  @override
-  Widget build(BuildContext context) {
-    final green = Theme.of(context).colorScheme.primary;
-    return Scaffold(
-      appBar: AppBar(
-        leadingWidth: 84,
-        leading: Center(
-          child: IconButton.outlined(
-            icon: const Icon(Icons.arrow_back, size: 20),
-            tooltip: 'Back',
-            onPressed: () => Navigator.pop(context),
-            style: IconButton.styleFrom(
-              side: const BorderSide(
-                color: Color(0xFFD1E3D9),
-              ),
+
+  // Sex selection
+  Widget _buildSexOption(Sex sex, String title) {
+    final isSelected = _selectedSex == sex;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          FocusScope.of(context).unfocus();
+
+          setState(() {
+            _selectedSex = sex;
+          });
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? primaryColor
+                : inputColor,
+            border: Border.all(
+              color: isSelected
+                  ? primaryColor
+                  : borderColor,
+              width: 1,
+            ),
+          ),
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: isSelected
+                  ? FontWeight.bold
+                  : FontWeight.normal,
+              color: isSelected
+                  ? Colors.white
+                  : Colors.black,
             ),
           ),
         ),
-        title: Text(
-          old == null ? 'Create Profile' : 'Edit Profile',
+      ),
+    );
+  }
+
+  // Activity level selection
+  Widget _buildActivityOption(
+    ActivityLevel level,
+    String title,
+    IconData icon,
+  ) {
+    final isSelected = _selectedActivity == level;
+
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).unfocus();
+
+        setState(() {
+          _selectedActivity = level;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        constraints: const BoxConstraints(
+          minHeight: 52,
+        ),
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 10,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFFE2F5EC)
+              : inputColor,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(
+            color: isSelected
+                ? primaryColor
+                : borderColor,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: primaryColor,
+              size: 28,
+            ),
+
+            const SizedBox(width: 10),
+
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isSelected
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: isSelected
+                      ? primaryColor
+                      : Colors.black,
+                ),
+              ),
+            ),
+
+            if (isSelected)
+              const Icon(
+                Icons.check_circle,
+                color: primaryColor,
+                size: 22,
+              ),
+          ],
         ),
       ),
+    );
+  }
+
+  // Save user profile
+  Future<void> _saveProfile() async {
+    FocusScope.of(context).unfocus();
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    // Check sex selection
+    if (_selectedSex == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select your sex'),
+        ),
+      );
+      return;
+    }
+
+    // Check activity selection
+    if (_selectedActivity == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please select your activity level',
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Create user profile
+    final profile = UserProfile(
+      age: int.parse(_ageController.text.trim()),
+      sex: _selectedSex!,
+      heightCm: double.parse(
+        _heightController.text.trim(),
+      ),
+      weightKg: double.parse(
+        _weightController.text.trim(),
+      ),
+      activityLevel: _selectedActivity!,
+    );
+
+    // Navigate to Set Goal Screen
+    final goal = await Navigator.push<WeightGoal>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SetGoalScreen(
+          profile: profile,
+        ),
+      ),
+    );
+
+    if (!mounted || goal == null) return;
+
+    // Get username from Welcome Screen
+    final user = User(
+      name: widget.username.trim(),
+      profile: profile,
+      weightGoal: goal,
+    );
+
+    // Return completed user
+    Navigator.pop(context, user);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+
       body: SafeArea(
-        child: Form(
-          key: form,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+        child: SingleChildScrollView(
+          keyboardDismissBehavior:
+              ScrollViewKeyboardDismissBehavior.onDrag,
+
+          padding: const EdgeInsets.symmetric(
+            horizontal: 22,
+            vertical: 20,
+          ),
+
+          child: Form(
+            key: _formKey,
+
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'These details help estimate your daily '
-                  'calorie target.',
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  initialValue: name,
-                  decoration: const InputDecoration(
-                    labelText: 'Full name',
-                  ),
-                  validator: (s) {
-                    if (s == null || s.trim().isEmpty) {
-                      return 'Enter your name';
-                    }
-                    return null;
-                  },
-                  onSaved: (s) => name = s!.trim(),
-                ),
-                const SizedBox(height: 16),
+                // Header
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded( child: number('Age',old?.age,18,120,(n) => age = n.toInt(), integer: true,),),
-                    const SizedBox(width: 12),
-                    Expanded(child: DropdownButtonFormField<Sex>(
-                        initialValue: sex,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Sex',),
-                        items: const [
-                          DropdownMenuItem(value: Sex.female,child: Text('Female'),),
-                          DropdownMenuItem(value: Sex.male,child: Text('Male'),),
+                    // Back button
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFD5E5DD),
+                          width: 1,
+                        ),
+                      ),
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          size: 20,
+                          color: Color(0xFF183B2E),
+                        ),
+                      ),
+                    ),
+
+                    // App logo and name
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment:
+                            MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/icon.png',
+                            width: 24,
+                            height: 24,
+                          ),
+
+                          const SizedBox(width: 5),
+
+                          const Flexible(
+                            child: Text(
+                              'Nutrition Tracking',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
                         ],
-                        onChanged: (v) => sex = v,
-                        validator: (v) { return v == null ? 'Select sex' : null; },
+                      ),
+                    ),
+
+                    const SizedBox(width: 42),
+                  ],
+                ),
+
+                const SizedBox(height: 18),
+
+                // Create Profile title
+                const Text(
+                  'Create Profile',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Age
+                _buildLabel('Age'),
+
+                TextFormField(
+                  controller: _ageController,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  decoration: _inputDecoration('e.g 18'),
+                  validator: (value) => _validateNumber(
+                    value,
+                    fieldName: 'age',
+                    min: 18,
+                    max: 120,
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Sex
+                _buildLabel('Sex'),
+
+                Row(
+                  children: [
+                    _buildSexOption(Sex.male,'Male',),
+                    _buildSexOption(Sex.female,'Female',),
+                  ],
+                ),
+
+                const SizedBox(height: 14),
+                Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:CrossAxisAlignment.start,
+                        children: [
+                          _buildLabel('Height(cm)'),
+
+                          TextFormField(
+                            controller: _heightController,
+                            keyboardType:
+                                const TextInputType
+                                    .numberWithOptions(
+                              decimal: true,
+                            ),
+                            textInputAction:
+                                TextInputAction.next,
+                            decoration:
+                                _inputDecoration('e.g 160'),
+                            validator: (value) =>
+                                _validateNumber(
+                              value,
+                              fieldName: 'height',
+                              min: 60,
+                              max: 260,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 30),
+
+                    // Weight
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          _buildLabel('Weight(kg)'),
+
+                          TextFormField(
+                            controller: _weightController,
+                            keyboardType:
+                                const TextInputType
+                                    .numberWithOptions(
+                              decimal: true,
+                            ),
+                            textInputAction:
+                                TextInputAction.done,
+                            decoration:
+                                _inputDecoration('e.g 50'),
+                            validator: (value) =>
+                                _validateNumber(
+                              value,
+                              fieldName: 'weight',
+                              min: 30,
+                              max: 250,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: number('Height (cm)',old?.heightCm,60,260,(n) => height = n,),),
-                    const SizedBox(width: 12),
-                    Expanded(child: number('Weight (kg)',old?.weightKg,30,250,(n) => weight = n,),),
-                  ],
-                ),
-                const SizedBox(height: 24),
+
+                const SizedBox(height: 35),
+
+                // Activity Level
                 const Text(
-                  'Activity level',
-                  style: TextStyle( fontSize: 17,fontWeight: FontWeight.bold,),
+                  'Activity Level',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
                 ),
-                const SizedBox(height: 8),
-                FormField<ActivityLevel>(
-                  initialValue: activity,
-                  validator: (v) {
-                    return v == null
-                        ? 'Choose an activity level'
-                        : null;
-                  },
-                  onSaved: (v) => activity = v,
-                  builder: (field) {
-                    return Column(
-                      children: [
-                        for (final a in ActivityLevel.values)
-                          Card(
-                            elevation: 0,
-                            color: field.value == a
-                                ? const Color(0xFFD2F4E3)
-                                : const Color(0xFFEFF6F2),
-                            child: ListTile(
-                              iconColor: green,
-                              leading: Icon([
-                                Icons.chair_outlined,
-                                Icons.directions_walk,
-                                Icons.directions_run,
-                                Icons.fitness_center,
-                              ][a.index]),
-                              title: Text(['Low','Light','Moderate','High',][a.index]),
-                              subtitle: Text(['Mostly sitting','1–3 days per week','3–5 days per week','Active most days',][a.index]),
-                              trailing: Icon(
-                                field.value == a
-                                    ? Icons.check_circle
-                                    : Icons.circle_outlined,
-                                color: green,
-                              ),
-                              onTap: () {
-                                field.didChange(a);
-                              },
-                            ),
-                          ),
-                        if (field.hasError)
-                          Text(
-                            field.errorText!,
-                            style: const TextStyle(color: Colors.red,),
-                          ),
-                      ],
-                    );
-                  },
+
+                const SizedBox(height: 24),
+
+                // Low
+                _buildActivityOption(
+                  ActivityLevel.low,
+                  'Low',
+                  Icons.chair_outlined,
                 ),
+
+                // Light
+                _buildActivityOption(
+                  ActivityLevel.light,
+                  'Light',
+                  Icons.directions_walk,
+                ),
+
+                // High
+                _buildActivityOption(
+                  ActivityLevel.high,
+                  'High',
+                  Icons.directions_run,
+                ),
+
+                // Moderate
+                _buildActivityOption(
+                  ActivityLevel.moderate,
+                  'Moderate',
+                  Icons.fitness_center,
+                ),
+
+                const SizedBox(height: 6),
+
+                // Create Account button
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: _saveProfile,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: const Text(
+                      'Create Account',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 40),
               ],
             ),
-          ),
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: FilledButton.icon(
-            onPressed: next,
-            iconAlignment: IconAlignment.end,
-            icon: const Icon(Icons.arrow_forward),
-            label: const Text('Continue'),
           ),
         ),
       ),
