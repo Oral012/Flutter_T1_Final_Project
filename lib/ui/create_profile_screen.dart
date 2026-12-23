@@ -5,8 +5,8 @@ import '../model/user.dart';
 import '../model/user_profile.dart';
 import '../model/weight_goal.dart';
 import 'set_goal_screen.dart';
-import 'shared/app_button.dart';
-import 'shared/app_text_field.dart';
+import 'widget/app_button.dart';
+import 'widget/app_text_field.dart';
 
 class CreateProfileScreen extends StatefulWidget {
   final String username;
@@ -214,18 +214,21 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Image.asset('assets/icon.png', width: 24, height: 24),
+                          Image.asset('assets/icon.png', width: 15, height: 15),
                           const SizedBox(width: 5),
-                          const Flexible(
-                            child: Text(
-                              'Nutrition Tracking',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
+                          Flexible(
+                              child: Transform.translate(
+                                offset: const Offset(0, 2.8),
+                                child: const Text(
+                                  'Nutrition Tracking',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ),

@@ -3,7 +3,7 @@ import 'package:nutrition_tracking/model/user.dart';
 import 'package:nutrition_tracking/service/goal_service.dart';
 import 'package:nutrition_tracking/service/meal_service.dart';
 import 'package:nutrition_tracking/service/summary_service.dart';
-import 'package:nutrition_tracking/ui/shared/app_button.dart';
+import 'package:nutrition_tracking/ui/widget/app_button.dart';
 
 class WeeklyScreen extends StatelessWidget {
   WeeklyScreen({super.key, required this.user, required this.date});

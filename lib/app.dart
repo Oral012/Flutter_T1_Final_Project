@@ -16,7 +16,7 @@ class NutritionTrackingApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: 'Verdant',
+      title: 'Nutrition Tracking',
       debugShowCheckedModeBanner: false,
 
       theme: ThemeData(
@@ -33,7 +33,6 @@ class NutritionTrackingApp extends StatelessWidget {
 
         scaffoldBackgroundColor: Colors.white,
 
-        // AppBar design
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
           foregroundColor: Color(0xFF1B2B25),
@@ -94,7 +93,6 @@ class NutritionTrackingApp extends StatelessWidget {
         ),
       ),
 
-      // Mobile layout
       builder: (context, child) {
         return ColoredBox(
           color: const Color(0xFFE6EFEA),
@@ -109,7 +107,6 @@ class NutritionTrackingApp extends StatelessWidget {
         );
       },
 
-      // First screen
       home: WelcomeScreen(),
     );
   }

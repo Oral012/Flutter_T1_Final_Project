@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'create_profile_screen.dart';
-import 'shared/app_button.dart';
-import 'shared/app_text_field.dart';
-
+import 'widget/app_button.dart';
+import 'widget/app_text_field.dart';
+import '../model/user.dart';
+import 'home_screen.dart';
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -21,19 +22,32 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     super.dispose();
   }
 
-  void _getStarted() {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-    FocusScope.of(context).unfocus();
-    final username = usernameController.text.trim();
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => CreateProfileScreen(username: username),
-      ),
-    );
+  Future<void> _getStarted() async {
+  if (!_formKey.currentState!.validate()) {
+    return;
   }
+
+  FocusScope.of(context).unfocus();
+
+  final username = usernameController.text.trim();
+
+  final user = await Navigator.push<User>(
+    context,
+    MaterialPageRoute<User>(
+      builder: (context) =>
+          CreateProfileScreen(username: username),
+    ),
+  );
+
+  if (!mounted || user == null) return;
+
+  Navigator.pushReplacement<void, void>(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => HomeScreen(user: user),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -58,17 +72,20 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           children: [
                             Image.asset(
                               'assets/icon.png',
-                              width: 25,
-                              height: 25,
+                              width: 15,
+                              height: 15,
                             ),
-                            const SizedBox(width: 6),
-                            const Flexible(
-                              child: Text(
-                                'Nutrition Tracking',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Transform.translate(
+                                offset: const Offset(0, 2.8),
+                                child: const Text(
+                                  'Nutrition Tracking',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
                                 ),
                               ),
                             ),

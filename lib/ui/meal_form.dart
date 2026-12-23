@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrition_tracking/model/meal.dart';
 import 'package:nutrition_tracking/model/user.dart';
 import 'package:nutrition_tracking/service/meal_service.dart';
-import 'package:nutrition_tracking/ui/shared/app_text_field.dart';
+import 'package:nutrition_tracking/ui/widget/app_text_field.dart';
 
 class MealForm extends StatefulWidget {
   const MealForm({

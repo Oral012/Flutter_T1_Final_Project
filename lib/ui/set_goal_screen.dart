@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../model/user_profile.dart';
 import '../model/weight_goal.dart';
 import '../service/goal_service.dart';
-import 'shared/app_button.dart';
-import 'shared/app_text_field.dart';
+import 'widget/app_button.dart';
+import 'widget/app_text_field.dart';
 
 class SetGoalScreen extends StatefulWidget {
   final UserProfile profile;
