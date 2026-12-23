@@ -4,8 +4,6 @@ import '../model/nutrition.dart';
 import '../model/user.dart';
 
 class MealService {
-  int _nextId = 1;
-
   Meal addMeal(
     User user,
     DateTime date,
@@ -19,7 +17,6 @@ class MealService {
     final nutrition = _validateNutrition(name, calories, protein, carbs, fat, fiber);
     final log = _findLog(user, date) ?? _createLog(user, date);
     final meal = Meal(
-      id: _nextId++,
       name: name.trim(),
       nutrition: nutrition,
       loggedAt: date,
@@ -30,7 +27,7 @@ class MealService {
 
   Meal editMeal(
     User user,
-    int mealId, {
+    String mealId, {
     String? name,
     double? calories,
     double? protein,
@@ -64,7 +61,7 @@ class MealService {
   }
 
 
-  void deleteMeal(User user, int mealId) {
+  void deleteMeal(User user, String mealId) {
     for (final log in user.logs) {
       final index = log.meals.indexWhere((m) => m.id == mealId);
       if (index != -1) {
@@ -121,7 +118,7 @@ class MealService {
     return log;
   }
 
-  Meal _findMeal(User user, int mealId) {
+  Meal _findMeal(User user, String mealId) {
     for (final log in user.logs) {
       for (final meal in log.meals) {
         if (meal.id == mealId) return meal;

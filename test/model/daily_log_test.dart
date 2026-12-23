@@ -32,7 +32,6 @@ void main() {
       final log = DailyLog(DateTime(2026, 11, 22));
 
       final meal = Meal(
-        id: 1,
         name: 'Breakfast',
         nutrition: const Nutrition(calories: 300),
         loggedAt: DateTime(2026, 11, 22),

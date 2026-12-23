@@ -4,7 +4,11 @@ import 'goal_service.dart';
 import '../model/weight_goal.dart';
 
 
-enum DayStatus { under, onTarget, over }
+enum DayStatus { 
+  under('Under'), onTarget('On target'), over('Over');
+  final String label;
+  const DayStatus(this.label);
+}
 class SummaryService {
   final GoalService _goalService = GoalService();
 
@@ -80,5 +84,36 @@ class SummaryService {
 
   int weeklyBalance(User user, DateTime date) {
     return weeklyTarget(user) - weeklyCaloriesEaten(user, date).round();
+  }
+
+  double? weeksLeft(User user, DateTime today) {
+    if (user.profile == null) throw Exception('Create a profile first');
+    final totalWeeks = _goalService.calculateDurationWeeks(
+      user.profile!,
+      user.weightGoal,
+    );
+    if (totalWeeks == null) return null;
+
+    DateTime? firstDate;
+    for (final log in user.logs) {
+      if (log.meals.isNotEmpty) {
+        if (firstDate == null || log.date.isBefore(firstDate)) {
+          firstDate = log.date;
+        }
+      }
+    }
+    if (firstDate == null) return totalWeeks;
+
+    final todayOnly = DateTime(today.year, today.month, today.day);
+    DateTime current = firstDate;
+    int daysPassed = 0;
+    while (current.isBefore(todayOnly)) {
+      daysPassed++;
+      current = DateTime(current.year, current.month, current.day + 1);
+    }
+
+    final left = totalWeeks - (daysPassed / 7);
+    if (left < 0) return 0;
+    return left;
   }
 }

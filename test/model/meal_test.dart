@@ -8,7 +8,6 @@ void main() {
       final date = DateTime(2026, 11, 22);
 
       final meal = Meal(
-        id: 1,
         name: 'Chicken Rice',
         nutrition: const Nutrition(
           calories: 450,
@@ -19,7 +18,7 @@ void main() {
         loggedAt: date,
       );
 
-      expect(meal.id, 1);
+      expect(meal.id, isNotEmpty);
       expect(meal.name, 'Chicken Rice');
       expect(meal.nutrition.calories, 450);
       expect(meal.loggedAt, date);
@@ -27,7 +26,6 @@ void main() {
 
     test('Should update meal name', () {
       final meal = Meal(
-        id: 2,
         name: 'Rice',
         nutrition: const Nutrition(calories: 200),
         loggedAt: DateTime(2026, 11, 22),
@@ -40,7 +38,6 @@ void main() {
 
     test('Should update meal nutrition', () {
       final meal = Meal(
-        id: 3,
         name: 'Rice',
         nutrition: const Nutrition(calories: 200),
         loggedAt: DateTime(2026, 11, 22),

@@ -1,14 +1,16 @@
+import 'package:uuid/uuid.dart';
+
 import 'nutrition.dart';
+
 class Meal {
-  final int id;
-  String name; 
-  Nutrition nutrition; 
+  final String id;
+  String name;
+  Nutrition nutrition;
   final DateTime loggedAt;
 
   Meal({
-    required this.id,
     required this.name,
     required this.nutrition,
     required this.loggedAt,
-  });
+  }) : id = const Uuid().v4();
 }

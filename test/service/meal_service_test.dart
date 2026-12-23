@@ -74,7 +74,7 @@ void main() {
 
     test('M07 - Reject deleting nonexistent meal', () {
       expect(
-        () => mealService.deleteMeal(user, 999),
+        () => mealService.deleteMeal(user, '999'),
         throwsA(isA<Exception>()),
       );
     });
